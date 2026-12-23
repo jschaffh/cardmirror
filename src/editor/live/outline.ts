@@ -16,6 +16,7 @@ import type { Node as PMNode } from 'prosemirror-model';
 import { HEADING_CONTAINER } from '../external-insert.js';
 import { collectHeadings } from '../headings.js';
 import { hashFragmentJSON } from '../transclusion.js';
+import { shortCite } from './cite.js';
 
 export interface LiveLine {
   id: string;
@@ -62,7 +63,7 @@ function contentEnd(doc: PMNode): number {
 }
 
 export function outlineOf(doc: PMNode, opts: { cites?: boolean } = {}): Outline {
-  const heads = collectHeadings(doc, { skipCite: !opts.cites });
+  const heads = collectHeadings(doc, { skipCite: true });
   const lines = new Array<OutlineLine>(heads.length);
   // From the bottom up, so each line knows where the next one starts.
   let next = contentEnd(doc);
@@ -84,7 +85,9 @@ export function outlineOf(doc: PMNode, opts: { cites?: boolean } = {}): Outline 
       zone.next = start;
       next = h.zonePos;
     }
-    lines[i] = { id: h.id, kind: h.type, text: h.text, cite: h.cite, head: h.pos, start, end, after };
+    // A tag's card is the node around it.
+    const cite = opts.cites && h.type === 'tag' ? shortCite(doc.nodeAt(h.pos - 1)!) : '';
+    lines[i] = { id: h.id, kind: h.type, text: h.text, cite: cite || null, head: h.pos, start, end, after };
   }
   return { lines, top: next };
 }

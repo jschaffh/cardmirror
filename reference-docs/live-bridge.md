@@ -45,7 +45,9 @@ the next line.
   moved, and when the file is saved. A heading that has no id yet is left out
   until it gets one.
 - `kind` is `pocket`, `hat`, `block`, `tag` or `analytic`.
-- `cite` is there only when the card has one.
+- `cite` is there only when the card has one. It comes from the card's first
+  cite paragraph and stops at 100 characters, with a `…` if it was cut, because
+  some cards have the cite style on evidence too.
 - `stamp` changes when anything in the line or the text under it changes,
   highlighting included. The same content gives the same stamp on every
   computer. Loose text under a hat counts toward the hat; the cards under it
