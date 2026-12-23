@@ -17,6 +17,7 @@ import { newHeadingId } from '../../schema/index.js';
 import { collectHeadings, computeHeadingRange, type HeadingEntry } from '../headings.js';
 import { flattenSelfRefs } from '../self-transclusion.js';
 import { flattenZones, hashFragmentJSON, idIndependentHash } from '../transclusion.js';
+import { shortCite } from './cite.js';
 
 export type FileFormat = 'cmir' | 'docx';
 
@@ -64,7 +65,7 @@ async function parse(bytes: Uint8Array, format: FileFormat): Promise<OpenFile> {
   const flat = plain.copy(flattenZones(plain.content));
   return {
     doc: flat,
-    heads: collectHeadings(flat),
+    heads: collectHeadings(flat, { skipCite: true }),
     // Word files mostly have no ids, and get new ones on every read.
     keepsId: (id): id is string => id !== null && format === 'cmir' && !madeUp.has(id),
   };
@@ -111,13 +112,11 @@ export function createShelf(): Shelf {
     async lines(name) {
       const file = get(name);
       const keys = keysOf(file);
-      return file.heads.map((h, i) => ({
-        key: keys[i]!,
-        level: h.level,
-        kind: h.type,
-        text: h.text,
-        ...(h.cite ? { cite: h.cite } : {}),
-      }));
+      return file.heads.map((h, i) => {
+        // A tag's card is the node around it.
+        const cite = h.type === 'tag' ? shortCite(file.doc.nodeAt(h.pos - 1)!) : '';
+        return { key: keys[i]!, level: h.level, kind: h.type, text: h.text, ...(cite ? { cite } : {}) };
+      });
     },
     async section(name, key) {
       const file = get(name);

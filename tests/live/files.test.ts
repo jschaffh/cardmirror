@@ -231,6 +231,21 @@ describe('outline', () => {
     expect(new Set(lines.map((l) => l.ref)).size).toBe(8);
   });
 
+  it('sends the citation, not evidence someone gave the cite style', async () => {
+    const styled = (t: string) => schema.nodes['cite_paragraph']!.create(null, [text(t, 'cite_mark')]);
+    await put('Neg.docx', doc(
+      card(1, 'Evidence below', cite('Smith 24'), styled('leaked evidence')),
+      card(2, 'Evidence beside', styled(`Jones 25 [professor] ${'leaked evidence '.repeat(50)}`)),
+      card(3, 'Full citation', styled('Lee, professor at a school, 2025')),
+    ));
+    await index();
+    const cites = (await linesOf('Neg')).map((l) => l.cite);
+    expect(cites[0]).toBe('Smith 24');
+    expect(cites[1]).toMatch(/^Jones 25 \[professor\] .*…$/);
+    expect(cites[1].length).toBeLessThanOrEqual(101);
+    expect(cites[2]).toBe('Lee, professor at a school, 2025');
+  });
+
   it('reads a file once, and again when it changes', async () => {
     await put('Neg.cmir', neg(), 1000);
     await index();
