@@ -149,7 +149,7 @@ contextBridge.exposeInMainWorld('electronAPI', {
    *  string the UI can use to show a friendly result message
    *  without needing to listen on its own autoUpdater channel. */
   checkForUpdates: () => ipcRenderer.invoke('host:check-for-updates') as Promise<{
-    status: 'latest' | 'updating' | 'error' | 'dev';
+    status: 'latest' | 'updating' | 'error' | 'dev' | 'off';
     message?: string;
   }>,
 

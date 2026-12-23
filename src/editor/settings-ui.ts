@@ -102,6 +102,7 @@ import { isBackdropClick } from './backdrop-click.js';
 import { HOME_TIPS_AUDIENCES } from './home-tips.js';
 import { buildRoundModeSection } from './round-mode/round-mode-ui.js';
 import { checkForUpdatesNow } from './update-check.js';
+import { UPDATES_ENABLED } from './fork-build.js';
 import {
   PICKUP_CHORD_PRESETS,
   explicitPickupChord,
@@ -2001,7 +2002,7 @@ function buildInstallInfoSection(): HTMLElement {
   // OS (update check via electron-updater, crash-dumps folder via
   // shell.openPath). The web edition has neither capability.
   const electronHost = getElectronHost();
-  if (electronHost && !isLiteBuild()) {
+  if (electronHost && !isLiteBuild() && UPDATES_ENABLED) {
     // "Check for updates automatically" toggle — kept next to the
     // manual Check-for-updates button since both govern updates.
     // When enabled, the app checks at launch AND once a day, staying
@@ -2095,6 +2096,18 @@ function buildInstallInfoSection(): HTMLElement {
     // manual Check button, then the tournament-pause area.
     wrap.appendChild(actions);
     wrap.appendChild(pauseWrap);
+  }
+
+  if (electronHost && !isLiteBuild() && !UPDATES_ENABLED) {
+    // The controls would do nothing here, and the settings are shared
+    // with the normal CardMirror, so they would change ITS checks.
+    const note = document.createElement('div');
+    note.className = 'pmd-update-pause-desc';
+    note.dataset['anchor'] = 'check-for-updates';
+    note.textContent =
+      "CardMirror Live doesn't update itself. The normal CardMirror still " +
+      'does, and its update settings are in its own Settings.';
+    wrap.appendChild(note);
   }
 
   if (electronHost && isLiteBuild()) {

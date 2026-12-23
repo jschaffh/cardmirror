@@ -533,7 +533,7 @@ interface ElectronAPI {
   /** Run a manual auto-update check (mirrors Help → Check for
    *  Updates…). Resolves with a status the UI can render. */
   checkForUpdates(): Promise<{
-    status: 'latest' | 'updating' | 'error' | 'dev';
+    status: 'latest' | 'updating' | 'error' | 'dev' | 'off';
     message?: string;
   }>;
   /** Trigger a silent at-launch update check. Same network call as
@@ -1616,7 +1616,7 @@ export class ElectronHost implements Host {
   }
 
   async checkForUpdates(): Promise<{
-    status: 'latest' | 'updating' | 'error' | 'dev';
+    status: 'latest' | 'updating' | 'error' | 'dev' | 'off';
     message?: string;
   }> {
     return api().checkForUpdates();

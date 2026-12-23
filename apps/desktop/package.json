@@ -24,9 +24,9 @@
     "dist:lite": "node scripts/inject-lite-build.cjs 1 && VITE_LITE=1 npm run dist -- -c.appId=com.cardmirror.lite -c.productName=\"CardMirror Lite\" -c.mac.artifactName=\"CardMirror-Lite-${version}-${arch}.${ext}\" -c.win.artifactName=\"CardMirror-Lite-Setup-${version}.${ext}\" -c.linux.artifactName=\"cardmirror-lite-${version}.${ext}\" -c.executableName=\"CardMirror Lite\" -c.linux.executableName=cardmirror-lite; node scripts/inject-lite-build.cjs 0"
   },
   "build": {
-    "appId": "com.cardmirror.app",
-    "productName": "CardMirror",
-    "executableName": "cardmirror",
+    "appId": "com.cardmirror.live",
+    "productName": "CardMirror Live",
+    "executableName": "CardMirror Live",
     "electronVersion": "42.2.0",
     "directories": {
       "output": "release",
@@ -111,6 +111,7 @@
       ]
     },
     "linux": {
+      "executableName": "cardmirror-live",
       "category": "Office",
       "maintainer": "Anthony Trufanov <ant981228@gmail.com>",
       "target": [
@@ -127,7 +128,7 @@
           ]
         }
       ],
-      "artifactName": "cardmirror-${version}.${ext}"
+      "artifactName": "cardmirror-live-${version}.${ext}"
     },
     "pacman": {
       "depends": [
@@ -146,11 +147,7 @@
         "libxcrypt-compat"
       ]
     },
-    "publish": {
-      "provider": "github",
-      "owner": "ant981228",
-      "repo": "cardmirror"
-    },
+    "publish": null,
     "afterSign": "scripts/sign-mac.js"
   },
   "dependencies": {

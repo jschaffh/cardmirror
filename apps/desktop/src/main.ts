@@ -54,6 +54,7 @@ import { registerPairingIpc, relayUrl } from './pairing-ipc.js';
 import { registerCiteModelIpc } from './cite-model/ipc.js';
 import { registerModelUpdateChipIpc } from './model-update-chip.js';
 import { LITE_BUILD } from './lite-build.js';
+import { UPDATES_ENABLED } from './fork-build.js';
 import {
   readAccessibilityTreeEnabled,
   writeAccessibilityTreeEnabled,
@@ -889,6 +890,7 @@ ipcMain.handle('host:toggle-devtools', (event) => {
  *  of running; the renderer path returns `'dev'` so the UI can
  *  do the same. */
 ipcMain.handle('host:check-for-updates', async () => {
+  if (!UPDATES_ENABLED) return { status: 'off' };
   if (!app.isPackaged) return { status: 'dev' };
   return new Promise<{ status: 'latest' | 'updating' | 'error'; message?: string }>((resolve) => {
     const offNotAvailable = (): void => {
@@ -3394,7 +3396,7 @@ function buildMenu(): Menu {
       { type: 'separator' },
       // Lite never contacts an update server — the menu item goes
       // rather than clicking into silence.
-      ...(LITE_BUILD
+      ...(LITE_BUILD || !UPDATES_ENABLED
         ? []
         : [
             {
@@ -3625,7 +3627,7 @@ interface UpdateCheckOpts {
  *  dialog only for the manual path (`opts.alertOnLatest`); the
  *  auto-launch path is a complete no-op in dev. */
 function runUpdateCheck(opts: UpdateCheckOpts): void {
-  if (LITE_BUILD) return; // Lite never contacts the update host
+  if (LITE_BUILD || !UPDATES_ENABLED) return; // these never contact the update host
   if (!app.isPackaged) {
     if (opts.alertOnLatest) {
       const win = dialogParentWindow();
@@ -4096,7 +4098,7 @@ ipcMain.handle('host:update-chip-action', () => {
 });
 
 function startAutoUpdate(): void {
-  if (!app.isPackaged) return;
+  if (!app.isPackaged || !UPDATES_ENABLED) return;
   // macOS: Squirrel.Mac can't INSTALL into unsigned/self-signed builds,
   // but electron-updater's download path (zip + sha512 verification
   // against the release metadata) works fine — so we stage manually via

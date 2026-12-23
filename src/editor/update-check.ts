@@ -34,6 +34,8 @@ export function checkForUpdatesNow(): Promise<void> {
         showToast('Update available — downloading in the background; watch for the status-bar chip.');
       } else if (result.status === 'dev') {
         showToast('Update checks are only active in packaged builds.');
+      } else if (result.status === 'off') {
+        showToast("This version of CardMirror doesn't update itself.");
       } else {
         showToast(`Update check failed: ${result.message ?? 'unknown error'}`);
       }
