@@ -19,9 +19,13 @@ import { HEADING_CONTAINER } from '../external-insert.js';
 import { buildExternalReplaceTransaction } from '../external-replace.js';
 import { readModePlugin } from '../read-mode-plugin.js';
 import { readerViewPlugin } from '../reader-view.js';
+import { rewriteHeadingIdsInFragment } from '../transclusion.js';
+import type { Block } from './files.js';
 import { liveLines, outlineOf, stampsOf, type LiveLine, type Outline, type OutlineLine } from './outline.js';
 
-export type LiveError = 'changed' | 'locked' | 'bad-request' | 'internal';
+/** Why a change can't be made. */
+type Refusal = 'changed' | 'bad-request' | 'stale-ref' | 'files-disabled';
+export type LiveError = Refusal | 'locked' | 'internal';
 export type ApplyResult =
   | { ok: true; made: LiveLine[][] }
   | { ok: false; error: LiveError; at?: number };
@@ -41,7 +45,7 @@ type Run = [from: number, to: number, mark: string];
 
 /** Thrown while building; nothing has reached the doc yet. */
 class Refused extends Error {
-  constructor(readonly code: 'changed' | 'bad-request') {
+  constructor(readonly code: Refusal) {
     super(code);
   }
 }
@@ -139,6 +143,27 @@ function insertLines(tr: Transaction, c: Raw): string[] {
   return wanted.map((l) => l.id);
 }
 
+/** A block from a file, already read: `blocks` has what each `ref` names. */
+function insertBlock(tr: Transaction, c: Raw, blocks: ReadonlyMap<string, Block>): string[] {
+  const anchor = after(c['after']);
+  const ids = list(c['ids']).map(str);
+  if (!ids.every((id) => UUID.test(id)) || c['lines'] !== undefined) bad();
+  const block = blocks.get(str(c['ref'])) ?? bad();
+  if (typeof block === 'string') throw new Refused(block);
+  // The file has changed since it was listed. Going on would put the ids, and
+  // whatever the other app keeps with them, on the wrong cards.
+  if (ids.length !== block.lines) throw new Refused('stale-ref');
+  const outline = outlineOf(tr.doc);
+  const taken = new Set(outline.lines.map((l) => l.id));
+  for (const id of ids) {
+    if (taken.has(id)) gone();
+    taken.add(id);
+  }
+  let next = 0;
+  tr.insert(placeAfter(outline, anchor), rewriteHeadingIdsInFragment(block.content, () => ids[next++]!));
+  return ids;
+}
+
 function moveLines(tr: Transaction, c: Raw): void {
   const ids = list(c['ids']).map(str);
   const anchor = after(c['after']);
@@ -185,14 +210,18 @@ function removeLine(tr: Transaction, c: Raw): void {
 }
 
 /** The transaction for `changes`, and the ids each one adds. */
-function build(tr: Transaction, changes: readonly unknown[]): string[][] | { error: 'changed' | 'bad-request'; at: number } {
+function build(
+  tr: Transaction,
+  changes: readonly unknown[],
+  blocks: ReadonlyMap<string, Block>,
+): string[][] | { error: Refusal; at: number } {
   const made: string[][] = [];
   for (const [at, raw] of changes.entries()) {
     try {
       const c = (raw ?? bad()) as Raw;
       let ids: string[] = [];
       if (c['do'] === 'text') changeText(tr, c);
-      else if (c['do'] === 'insert') ids = insertLines(tr, c);
+      else if (c['do'] === 'insert') ids = c['ref'] === undefined ? insertLines(tr, c) : insertBlock(tr, c, blocks);
       else if (c['do'] === 'move') moveLines(tr, c);
       else if (c['do'] === 'remove') removeLine(tr, c);
       else bad();
@@ -214,14 +243,26 @@ export function isLocked(view: EditorView): boolean {
   );
 }
 
+/** The blocks from files that `changes` need, to be read before `applyLive`:
+ *  once it starts, nothing else can touch the doc until it is done. */
+export function refsIn(changes: unknown): string[] {
+  if (!Array.isArray(changes)) return [];
+  return changes.flatMap((c: Raw | null) => (c?.['do'] === 'insert' && typeof c['ref'] === 'string' ? [c['ref']] : []));
+}
+
 /** Make `changes` in `view`'s doc. With `undoable` they are one undo step;
  *  without it, undo passes over them. */
-export function applyLive(view: EditorView, changes: unknown, undoable: boolean): ApplyResult {
+export function applyLive(
+  view: EditorView,
+  changes: unknown,
+  undoable: boolean,
+  blocks: ReadonlyMap<string, Block> = new Map(),
+): ApplyResult {
   if (!Array.isArray(changes)) return { ok: false, error: 'bad-request' };
   if (isLocked(view)) return { ok: false, error: 'locked' };
   const before = view.state.doc;
   const tr = view.state.tr;
-  const ids = build(tr, changes);
+  const ids = build(tr, changes, blocks);
   if (!Array.isArray(ids)) return { ok: false, ...ids };
 
   if (tr.docChanged) {

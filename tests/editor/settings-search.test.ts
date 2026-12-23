@@ -143,7 +143,7 @@ describe('settings dialog search', () => {
       .filter((h) => !h.classList.contains('pmd-settings-search-miss'))
       .filter((h) => !h.closest<HTMLElement>('.pmd-settings-panel')!.hidden)
       .map((h) => h.textContent);
-    expect(headings).toEqual(['File search']);
+    expect(headings).toEqual(['File search', 'External apps']);
   });
 
   it('shows the empty message when nothing matches', () => {

@@ -98,7 +98,7 @@ afterEach(async () => {
 
 describe('GET /live/v1/hello', () => {
   it('says this is the fork and what it can do, with no permission and nothing about docs', async () => {
-    expect(await hello({ appId: null })).toEqual({ status: 200, json: { ok: true, live: 1, features: ['sync'] } });
+    expect(await hello({ appId: null })).toEqual({ status: 200, json: { ok: true, live: 1, features: ['sync', 'files'] } });
     expect(sentToRenderer).toEqual([]);
   });
 
@@ -107,8 +107,8 @@ describe('GET /live/v1/hello', () => {
     expect((await hello({ token: 'x'.repeat(token.length) })).status).toBe(403);
   });
 
-  it('leaves everything else under /live/ a 404, files and outline included', async () => {
-    for (const [m, u] of [['GET', '/live/v2/hello'], ['POST', '/live/v1/hello'], ['POST', '/live/v1/files'], ['POST', '/live/v1/outline'], ['GET', '/live/v1/watch']]) {
+  it('leaves everything else under /live/ a 404', async () => {
+    for (const [m, u] of [['GET', '/live/v2/hello'], ['POST', '/live/v1/hello'], ['GET', '/live/v1/files'], ['GET', '/live/v1/outline'], ['GET', '/live/v1/watch']]) {
       expect(await call(m!, u!, m === 'POST' ? {} : undefined).done).toEqual({ status: 404, json: { ok: false, error: 'bad-request' } });
     }
   });

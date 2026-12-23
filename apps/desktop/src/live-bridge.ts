@@ -1,15 +1,20 @@
 /**
  * The live bridge: routes under `/live/v1/` that keep another app in step
- * with the speech doc, both ways. Only this fork has them.
+ * with the speech doc, both ways, and let it look through the user's files.
+ * Only this fork has them.
  *
  * Wire contract: `reference-docs/live-bridge.md`.
  *
- *   GET  /live/v1/hello  says this is the fork, and what it can do
- *   POST /live/v1/watch  waits for the speech doc to change, then lists it
- *   POST /live/v1/apply  makes a list of changes in it, all or none
+ *   GET  /live/v1/hello    says this is the fork, and what it can do
+ *   POST /live/v1/watch    waits for the speech doc to change, then lists it
+ *   POST /live/v1/apply    makes a list of changes in it, all or none
+ *   POST /live/v1/files    searches the user's files
+ *   POST /live/v1/outline  lists one file's lines
  *
  * This side holds the waiting calls and remembers past ones. The renderer
- * with the doc describes and edits it (`src/editor/live/live-host.ts`).
+ * with the doc describes and edits it (`src/editor/live/live-host.ts`), and
+ * a renderer reads the files too (`src/editor/live/files.ts`): the search
+ * settings and the switch that allows any of this are there.
  *
  * `fast-paste-bridge.ts` owns the server, the token check and the per-app
  * permission, and hands calls over just before its final 404.
@@ -34,6 +39,12 @@ const APPLY_ANSWER_MS = 2500;
 /** By now a window that never answered an apply is not going to. */
 const APPLY_LOST_MS = 60_000;
 const REMEMBERED_CALLS = 50;
+/** A long Word file takes a while to read. Ebb gives an outline 15 seconds,
+ *  and other calls 3. */
+const OUTLINE_ANSWER_MS = 14_000;
+const FILES_ANSWER_MS = 2500;
+const DEFAULT_FILES = 50;
+const MAX_FILES = 500;
 /** Permission's "last seen" is written to settings, so not on every call. */
 const SEEN_EVERY_MS = 60_000;
 
@@ -41,6 +52,8 @@ const SEEN_EVERY_MS = 60_000;
 export interface LiveDeps {
   consent: ConsentGate;
   docs(): DocDirectory | null;
+  /** Every window that can answer. */
+  windows(): BrowserWindow[];
   appId(req: http.IncomingMessage): string | null;
   notifyUnidentified(): void;
   noteSeen(appId: string): void;
@@ -276,7 +289,31 @@ function runApply(deps: LiveDeps, appId: string, body: Answer, forget: () => voi
 }
 
 // ---------------------------------------------------------------------------
+// files and outline
+
+/** Ask about the user's files. Any window can answer; the one with the speech
+ *  doc goes first, because a file it has read is then ready to insert from. */
+function askFiles(deps: LiveDeps, request: Answer, within: number): Promise<Answer> {
+  const win = speechDoc(deps)?.win ?? deps.windows()[0];
+  if (!win) return Promise.resolve({ ok: false, error: 'no-window' });
+  return new Promise((resolve) => {
+    const id = ask(win, request, ({ requestId: _id, error, ...answer }) => {
+      clearTimeout(timer);
+      resolve(error ? { ok: false, error } : { ok: true, ...answer });
+    });
+    const timer = setTimeout(() => {
+      pending.delete(id);
+      resolve({ ok: false, error: 'internal' });
+    }, within);
+  });
+}
+
+// ---------------------------------------------------------------------------
 // Routes
+
+function reply(deps: LiveDeps, res: http.ServerResponse, answer: Answer): void {
+  deps.json(res, answer['error'] === 'bad-request' ? 400 : answer['error'] === 'internal' ? 500 : 200, answer);
+}
 
 /** The body as an object, or null after answering `bad-request`. */
 async function bodyOf(deps: LiveDeps, req: http.IncomingMessage, res: http.ServerResponse): Promise<Answer | null> {
@@ -341,7 +378,7 @@ export async function handleLiveRequest(
   const route = `${req.method} ${url}`;
   if (route === 'GET /live/v1/hello') {
     // Like /ping: no permission, and nothing about the user's docs.
-    deps.json(res, 200, { ok: true, live: 1, features: ['sync'] });
+    deps.json(res, 200, { ok: true, live: 1, features: ['sync', 'files'] });
     return true;
   }
 
@@ -373,7 +410,24 @@ export async function handleLiveRequest(
     });
     const answer = await Promise.race([applyOnce(deps, appId, body), late]);
     clearTimeout(timer);
-    deps.json(res, answer['error'] === 'bad-request' ? 400 : answer['error'] === 'internal' ? 500 : 200, answer);
+    reply(deps, res, answer);
+    return true;
+  }
+
+  if (route === 'POST /live/v1/files' || route === 'POST /live/v1/outline') {
+    const body = await bodyOf(deps, req, res);
+    if (!body) return true;
+    const { query = '', limit = DEFAULT_FILES, file } = body;
+    const search = route === 'POST /live/v1/files';
+    if (search ? typeof query !== 'string' || typeof limit !== 'number' || !(limit >= 1) : typeof file !== 'string') {
+      reply(deps, res, { ok: false, error: 'bad-request' });
+      return true;
+    }
+    if (allowed(deps, req, res, { ok: false, error: 'not-allowed' }) === null) return true;
+    const answer = search
+      ? askFiles(deps, { op: 'files', query, limit: Math.min(Math.floor(limit as number), MAX_FILES) }, FILES_ANSWER_MS)
+      : askFiles(deps, { op: 'outline', file }, OUTLINE_ANSWER_MS);
+    reply(deps, res, await answer);
     return true;
   }
 

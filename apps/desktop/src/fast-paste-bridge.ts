@@ -799,6 +799,7 @@ let ipcSubscribed = false;
 const liveDeps: LiveDeps = {
   consent: consentGate,
   docs: () => docDirectory,
+  windows: tokenBroadcastWindows,
   appId: requestAppId,
   notifyUnidentified: notifyUnidentifiedCaller,
   noteSeen,

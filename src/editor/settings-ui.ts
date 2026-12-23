@@ -747,6 +747,7 @@ class SettingsModal {
         if (panel.querySelector('[data-setting-key="externalInsertPolicy"]')) {
           panel.appendChild(buildExternalAppsEditor());
         }
+        moveRowToEnd('externalFileSearch');
         moveRowToEnd('flowHostOnLaunch');
         void import('./plugins-settings-ui.js').then((m) => m.renderPluginsPanel(section));
       }

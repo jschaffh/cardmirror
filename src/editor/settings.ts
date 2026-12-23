@@ -47,6 +47,10 @@ function workspaceLayoutDescription(): string {
 
 const STORAGE_KEY = 'pmd-settings';
 
+/** Where `externalFileSearch` is kept. The normal CardMirror shares
+ *  `pmd-settings` with this fork, and drops settings it doesn't know. */
+const FILE_SEARCH_KEY = 'cardmirror-live-file-search';
+
 /** Keys whose values are per-window/per-session: never written to
  *  localStorage, never synced via storage events, and reset to
  *  defaults on reload. Read mode is the canonical case — Verbatim
@@ -72,6 +76,9 @@ const TRANSIENT_SETTING_KEYS = new Set<string>([
 /** Secret credentials — never written to a settings export, and
  *  preserved (not overwritten) on import. */
 const SECRET_SETTING_KEYS = new Set<string>([
+  // Not a credential, but a permission: a settings file from someone else
+  // must not grant it.
+  'externalFileSearch',
   'anthropicApiKey',
   'openrouterApiKey',
   'googleTranslateApiKey',
@@ -770,6 +777,10 @@ export interface Settings {
    *  app's self-declared `X-App-Id`. Written by the first-contact
    *  consent prompt and the External apps settings rows. */
   externalAppConsents: ExternalAppConsent[];
+  /** Whether apps on the live bridge (`/live/v1/`) may list the files in the
+   *  search folders, read their outlines, and insert blocks from them. Kept
+   *  under its own key; see `FILE_SEARCH_KEY`. */
+  externalFileSearch: boolean;
   /** Per-token UI color overrides. Keyed by CSS-variable name
    *  WITHOUT the `--` prefix (e.g. `"pmd-c-accent"`); values are
    *  CSS color strings the user picked in the accessibility
@@ -1958,6 +1969,7 @@ const DEFAULTS: Settings = {
   flowHostOnLaunch: false,
   externalInsertPolicy: 'ask',
   externalAppConsents: [],
+  externalFileSearch: false,
   overrideHighlightColor: false,
   overrideHighlightSlots: ['#ffff00'],
   overrideShadingColor: false,
@@ -4622,6 +4634,17 @@ export const SETTING_METADATA: SettingMeta[] = [
     aliases: ['external apps', 'bridge', 'inbound inserts', 'consent', 'allow all'],
   },
   {
+    key: 'externalFileSearch',
+    label: 'Allow file search for other apps',
+    description:
+      'Lets the apps you allow above, like ebb, list the files in your file search folders, see the headings and cites in each one, and put blocks from them in your speech doc. They never get the text of a card or where a file is on your computer, and they can\u2019t change a file. Off by default.',
+    kind: 'toggle',
+    category: 'plugins',
+    section: 'External apps',
+    electronOnly: true,
+    aliases: ['external apps', 'bridge', 'ebb', 'file sharing', 'file search'],
+  },
+  {
     // Lives on the Plugins tab (it's plugin-shaped: a bundled Verbatim
     // integration) but is NOT gated by Enable plugins — the settings-ui
     // plugins block re-appends this row below the plugin manager.
@@ -4891,7 +4914,7 @@ export class SettingsStore {
     if (typeof window !== 'undefined') {
       window.addEventListener('storage', (event) => {
         if (event.storageArea !== localStorage) return;
-        if (event.key !== STORAGE_KEY && event.key !== null) return;
+        if (event.key !== STORAGE_KEY && event.key !== FILE_SEARCH_KEY && event.key !== null) return;
         const incoming = this.load();
         // Transient keys (e.g., read mode) stay window-local: don't
         // let another window's persisted state override what THIS
@@ -4928,7 +4951,15 @@ export class SettingsStore {
   set<K extends keyof Settings>(key: K, value: Settings[K]): void {
     if (this.values[key] === value) return;
     this.values[key] = value;
-    if (!TRANSIENT_SETTING_KEYS.has(key as string)) this.persist();
+    if (key === 'externalFileSearch') {
+      // Written only here, never along with the rest: another window may
+      // have just turned it off.
+      try {
+        localStorage.setItem(FILE_SEARCH_KEY, value ? 'on' : 'off');
+      } catch {
+        /* localStorage full / disabled — ignore */
+      }
+    } else if (!TRANSIENT_SETTING_KEYS.has(key as string)) this.persist();
     this.notify();
   }
 
@@ -4975,6 +5006,16 @@ export class SettingsStore {
   }
 
   private load(): Settings {
+    const values = this.loadShared();
+    try {
+      values.externalFileSearch = localStorage.getItem(FILE_SEARCH_KEY) === 'on';
+    } catch {
+      values.externalFileSearch = false;
+    }
+    return values;
+  }
+
+  private loadShared(): Settings {
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
       if (raw) {
@@ -5015,6 +5056,7 @@ export class SettingsStore {
       // event with a stale read-mode flag for other windows.
       const toStore: Record<string, unknown> = { ...this.values };
       for (const key of TRANSIENT_SETTING_KEYS) delete toStore[key];
+      delete toStore['externalFileSearch'];
       localStorage.setItem(STORAGE_KEY, JSON.stringify(toStore));
     } catch {
       /* localStorage full / disabled — ignore */
@@ -5170,6 +5212,7 @@ function sanitize(s: Settings): Settings {
         ? s.externalInsertPolicy
         : 'ask',
     externalAppConsents: sanitizeExternalAppConsents(s.externalAppConsents),
+    externalFileSearch: s.externalFileSearch === true,
     overrideHighlightColor: !!s.overrideHighlightColor,
     overrideHighlightSlots: sanitizeColorSlots(
       s.overrideHighlightSlots,

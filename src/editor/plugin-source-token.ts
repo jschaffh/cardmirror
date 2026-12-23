@@ -29,14 +29,14 @@ export interface SourcePayload {
   anchor: AnchorDescriptor | null;
 }
 
-function toBase64Url(s: string): string {
+export function toBase64Url(s: string): string {
   const bytes = new TextEncoder().encode(s);
   let bin = '';
   for (const b of bytes) bin += String.fromCharCode(b);
   return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 }
 
-function fromBase64Url(s: string): string | null {
+export function fromBase64Url(s: string): string | null {
   try {
     const bin = atob(s.replace(/-/g, '+').replace(/_/g, '/'));
     return new TextDecoder().decode(Uint8Array.from(bin, (c) => c.charCodeAt(0)));
