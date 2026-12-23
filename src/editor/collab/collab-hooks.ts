@@ -254,6 +254,9 @@ export interface CollabCopresence {
   peers: { name: string; color: string; self: boolean }[];
   /** Spectators in the room (they post no cursor, so they are a count). */
   watchers: number;
+  /** The room this session is in. Never show it or send it out: it is part
+   *  of what lets someone join. */
+  roomId: string;
 }
 
 let copresenceProvider: ((uid: string) => CollabCopresence | null) | null = null;

@@ -1186,6 +1186,17 @@ contextBridge.exposeInMainWorld('electronAPI', {
     ipcRenderer.send('external:insert-after-result', result);
   },
 
+  /** The live bridge (`/live/v1/`, live-bridge.ts): main asks about the
+   *  speech doc or changes it, and gets one result per request. */
+  onLiveRequest(handler: (req: unknown) => void): () => void {
+    const listener = (_evt: unknown, req: unknown): void => handler(req);
+    ipcRenderer.on('live:request', listener);
+    return () => ipcRenderer.removeListener('live:request', listener);
+  },
+  sendLiveResult: (result: unknown): void => {
+    ipcRenderer.send('live:result', result);
+  },
+
   /** Plugin manager (GitHub install; Obsidian model). Install/list/
    *  uninstall/update-check round-trip to main; `pluginLoad` /
    *  `pluginLoadFile` fetch a bundle's source from main and run it in

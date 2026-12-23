@@ -226,6 +226,7 @@ setCollabCopresenceProvider((uid) => {
     queued: sess.lastStatus?.queuedUpdates ?? 0,
     peers: sess.cursors.presence().map((p) => ({ name: p.name, color: p.color, self: p.self })),
     watchers: sess.watchers,
+    roomId: sess.session.roomId,
   };
 });
 

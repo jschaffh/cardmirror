@@ -50,6 +50,7 @@ import * as path from 'node:path';
 import * as crypto from 'node:crypto';
 import { readAppIdentity, removeSessionFileUnlessHeld } from './bridge-handshake.js';
 import { ConsentGate, parseAppId, type ConsentMirror, type PromptOutcome } from './external-consent.js';
+import { handleLiveRequest, stopLiveBridge, type LiveDeps } from './live-bridge.js';
 
 const PREFERRED_PORT = 17699;
 const SCHEMA_VERSION = 2;
@@ -794,6 +795,17 @@ async function broadcastInsertAfter(
 }
 let ipcSubscribed = false;
 
+/** What the `/live/` routes borrow, so they share this server's permission. */
+const liveDeps: LiveDeps = {
+  consent: consentGate,
+  docs: () => docDirectory,
+  appId: requestAppId,
+  notifyUnidentified: notifyUnidentifiedCaller,
+  noteSeen,
+  readBody: (req) => readRequestBody(req),
+  json: jsonResponse,
+};
+
 async function handleRequest(
   req: http.IncomingMessage,
   res: http.ServerResponse,
@@ -1242,6 +1254,8 @@ async function handleRequest(
     return;
   }
 
+  if (await handleLiveRequest(req, res, url, liveDeps)) return;
+
   jsonResponse(res, 404, { ok: false, error: 'bad-request' });
 }
 
@@ -1317,6 +1331,7 @@ export async function stopFastPasteBridge(): Promise<void> {
   }
   const { server } = serverState;
   serverState = null;
+  stopLiveBridge(); // `close` waits for open calls, and a watch stays open
   await new Promise<void>((resolve) => server.close(() => resolve()));
   for (const pending of pendingAcks.values()) {
     clearTimeout(pending.timer);

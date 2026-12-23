@@ -86,6 +86,8 @@ import { warnIfSlow } from './save-watchdog.js';
 import { installExternalInsertHost } from './external-insert-host.js';
 import { installExternalReplaceHost } from './external-replace-host.js';
 import { installExternalInsertAfterHost } from './external-insert-after-host.js';
+import { installLiveHost } from './live/live-host.js';
+import { liveWatchPlugin } from './live/watch-plugin.js';
 import { installPluginRegistry } from './plugin-registry.js';
 import { createPluginApi } from './plugin-api.js';
 import { installPluginJumpHost } from './plugin-jump-host.js';
@@ -249,6 +251,7 @@ import {
   collabRoomClaimKey,
   notifyCollabFocusChange,
 } from './collab/collab-hooks.js';
+import { roleCanEdit } from './collab/session-role.js';
 import { learnHighlightPlugin, flashcardRangeAt } from './learn-highlight-plugin.js';
 import { repairHighlightPlugin } from './repair-highlight-plugin.js';
 import { aiWorkingPlugin } from './ai/ai-working-plugin.js';
@@ -6154,6 +6157,9 @@ export function buildEditorPlugins(
     // fit-synthesized null ids and replace-split duplicate ids on the
     // offending LOCAL transaction (see heading-id-guard.ts).
     headingIdGuardPlugin,
+    // Notes when a doc changed, for an app that is keeping up with the
+    // speech doc (live/).
+    liveWatchPlugin,
     // Reading view: per-doc paginated columns; carries the marker-only
     // transaction lock + relayout hook (see reader-view.ts).
     readerViewPlugin,
@@ -10601,6 +10607,26 @@ installExternalReplaceHost({
 // rewriting one, and answers with a token for the line it created.
 installExternalInsertAfterHost({
   findViewForDocId: (docId) => findViewForDocId(docId),
+});
+// The live bridge (`/live/v1/`): describes the speech doc to an app that
+// keeps up with it, and makes that app's changes. Silent like the two above.
+installLiveHost({
+  viewForUid: (uid) => getSpeechDocResolver().viewForUid(uid),
+  docFor: (uid) => {
+    // A doc that was never saved gets its permanent id now, as it does for
+    // `/insert`: the other app files its work under this id, and it has to
+    // still be the same after the first save.
+    if (!resolveDocPersistentId(uid)) {
+      const docId = crypto.randomUUID();
+      learnStore.rekeyDoc(uid, docId);
+      setDocIdFor(uid, docId);
+    }
+    return { id: resolveDocPersistentId(uid) ?? uid, title: resolveDocFilename(uid) || 'Untitled' };
+  },
+  sessionFor: (uid) => {
+    const session = collabCopresenceFor(uid);
+    return session && { roomId: session.roomId, canEdit: roleCanEdit(session.role) };
+  },
 });
 // External-app consent: mirror the toggle + per-app decisions to main
 // (which enforces them on /insert and /jump), run the first-contact
