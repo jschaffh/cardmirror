@@ -5,10 +5,19 @@ changes in each release, written for users of the editor. For
 in-depth rationale and implementation context behind each entry,
 see `DETAILED_CHANGELOG.md`.
 
-## Unreleased — CardMirror Live
+## CardMirror Live 1.21.1 — 2026-12-24
+
+The first release of CardMirror Live, a fork of CardMirror 1.21.1.
 
 ### Added
 
+- **Live connection for companion apps.** An app you allow can follow your
+  speech doc as it changes and make edits in it, each as one undo step. It
+  is sent headings, tags and cites, never card text.
+- **File search for companion apps.** An allowed app can also look through
+  your search folders and put a block from a file into your speech doc.
+  Off until you turn on "Allow file search for other apps" in Settings →
+  Plugins.
 - **Theme effect.** Settings → Appearance can now put slow animated light
   on the toolbars: a glowing edge, drifting color, soft aurora glows, a
   comet or a breathing glow, in an RGB rainbow or your own theme colors.
@@ -18,6 +27,9 @@ see `DETAILED_CHANGELOG.md`.
 
 ### Changed
 
+- **It doesn't update itself.** A normal CardMirror update would replace
+  it, so it never looks for one. New versions are on the CardMirror Live
+  releases page.
 - **CardMirror Live has its own icon and name.** The app icon, window
   titles, home screen, welcome texts and menus now say CardMirror Live,
   so you can tell it from the normal CardMirror. Your files, settings and
@@ -4493,7 +4505,7 @@ properly, with a real on-switch, once it's ready. What's in the preview:
   opened the search palette or Find bar. Those inputs now carry the standard
   "ignore this field" hints, so the managers are more likely to skip the scan.
   If it still lags, see the note in the
-  [README](./README.md#web-app-chromebook--browser) about running the extension
+  [README](https://github.com/ant981228/cardmirror#web-app-chromebook--browser) about running the extension
   only on click. The desktop app is unaffected — it loads no extensions.
 
 ## 0.1.0-beta.4 — 2026-06-29

@@ -5,7 +5,13 @@ behavior, rationale, and (where useful) the implementation context
 behind a change. For a shorter, jargon-free summary of what's new
 in each release, see `CHANGELOG.md`.
 
-## Unreleased — CardMirror Live
+## CardMirror Live 1.21.1 — 2026-12-24
+
+### Live bridge
+
+Routes under `/live/v1/` on the local bridge: `hello`, `watch`, `apply`,
+`files`, `outline` and `insert`. The contract is in
+`reference-docs/live-bridge.md`.
 
 ### Theme effect
 

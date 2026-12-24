@@ -1,184 +1,105 @@
 <p align="center">
-  <img src="./logo.png" alt="CardMirror" width="280" />
+  <img src="./logo.png" alt="The CardMirror Live logo: an orange folder with a lightning bolt" width="240" />
 </p>
 
-# CardMirror
+<h1 align="center">CardMirror Live</h1>
 
-CardMirror is a debate text editor focused on high school and college
-policy debate. It's a standalone
-replacement for the editor side of
+CardMirror Live is a text editor for high school and college policy
+debate evidence. It is an unofficial fork of
+**[CardMirror](https://github.com/ant981228/cardmirror)** by Anthony
+Trufanov, with tools for keeping other debate apps in step with your
+speech doc while you work, and some extras of its own.
+
+Like CardMirror, it replaces the editor side of
 **[Verbatim](https://github.com/ashtarcommunications/verbatim)**, the
-Microsoft Word add-in most US debate teams use: same organizational structure, 
-same F-key shortcuts, same send-to-speech
-workflow, same Word-compatible `.docx` files — but with no Word, no
-macros, and no add-in. That keeps it fast on the multi-megabyte
-evidence files debaters work in, and enables cross-platform feature parity.
+Microsoft Word add-in most US debate teams use: the same pockets, hats,
+blocks and tags, the same F-key shortcuts, the same send-to-speech
+workflow and the same Word-compatible `.docx` files, without Word. It
+stays fast on the multi-megabyte files debaters work in.
 
-Run it as a **desktop app** for tournament-day work, or as a **web
-preview** in any browser for trying it out or working from a Chromebook
-or locked-down school machine.
+This project is not run or endorsed by CardMirror's author, so please
+don't report problems with CardMirror Live to the original project.
 
-**▶ Try the live web preview: <https://cardmirror.app/>**
+## What this version adds
 
-> **Keep backups.** CardMirror is stable and used daily, but no
-> editor is bug-free — keep a copy of anything critical in a second
-> format.
->
-> **Desktop builds are unsigned**, so Windows and macOS warn you the
-> first time you launch. The one-time workaround for each is in the
-> install steps below.
+- **Live connection for companion apps.** An app you allow, such as a
+  flowing app, can follow your speech doc as it changes and make edits in
+  it, each as a single undo step. It is sent headings, tags and cites,
+  never card text. Details for app authors:
+  [`reference-docs/live-bridge.md`](./reference-docs/live-bridge.md).
+- **File search for those apps, if you turn it on.** An allowed app can
+  list your search folders and put a block from a file into your speech
+  doc. Off until you switch it on in Settings → Plugins.
+- **Animated themes.** RGB, aurora, comet and other slow light effects on
+  the toolbars, with one-click looks and a speed slider (Settings →
+  Appearance → Theme effect). Off by default, and never behind your
+  document.
+- **Smoother window resizing** on very long documents.
+- **Its own name and icon**, so you can keep it next to the normal
+  CardMirror.
 
-See [`MANUAL.md`](./MANUAL.md) for the full user
-manual; [`PRIVACY.md`](./PRIVACY.md) for how CardMirror handles your data;
-[`TERMS.md`](./TERMS.md) for the terms of use;
-[`CHANGELOG.md`](./CHANGELOG.md) for release notes;
-[`ARCHITECTURE.md`](./ARCHITECTURE.md) for the full design;
-[`PROJECT.md`](./PROJECT.md) for project orientation.
+Everything else comes from CardMirror 1.21.1.
 
-You can find a video walkthrough of CardMirror's basic functions [here](https://www.youtube.com/playlist?list=PLXM5iwKNQkSs). 
+## Before you install
 
-## Sharing relay status
-
-[![Sharing relay status](https://uptime.betterstack.com/status-badges/v2/monitor/2xdk0.svg)](https://cardmirror.betteruptime.com/)
-
-Card sharing and collaboration sessions go through a small relay server.
-If sharing seems broken, check the live status page at
-**[cardmirror.betteruptime.com](https://cardmirror.betteruptime.com/)**
-before troubleshooting on your end. Everything else in CardMirror works
-offline and does not depend on it.
-
-## Support
-
-The core CardMirror editor is free, and built and maintained by one
-person. If it's useful to you, two ways to help keep it going:
-
-- **Subscribe at [Debate Decoded](https://debate-decoded.ghost.io/)** —
-  recurring support that funds ongoing development, and the best way to
-  keep the project moving.
-- **[Tip once on Ko-fi](https://ko-fi.com/anthonytrufanov)** — a
-  one-time contribution, no account needed. (Or use the **Sponsor**
-  button at the top of the repo.)
+- **Keep backups.** This is an early release of a fork. Keep a copy of
+  anything critical in a second format.
+- **It shares settings with the normal CardMirror.** If you have both,
+  they use the same settings and app data folder.
+- **It doesn't update itself.** New versions appear on the
+  [Releases page](https://github.com/jschaffh/cardmirror/releases).
+- **It isn't signed with an Apple developer certificate**, so macOS warns
+  you the first time you open it.
 
 ## Install
 
-Desktop builds live on the [Releases page](https://github.com/ant981228/cardmirror/releases).
-Pick the file for your operating system, run the installer, and
-launch CardMirror like any other app.
-
 ### macOS
 
-1. Download `CardMirror-x.x.x-universal.dmg` — one download that runs
-   natively on both Apple Silicon (M1 and later) and Intel Macs.
-2. Open the `.dmg`, drag **CardMirror** to your Applications folder.
-3. **First launch only.** Gatekeeper refuses to open unsigned apps.
-   You'll see one of two messages depending on your macOS version:
+1. Download the `.dmg` from the
+   [Releases page](https://github.com/jschaffh/cardmirror/releases). One
+   download runs on both Apple silicon and Intel Macs.
+2. Open it and drag **CardMirror Live** to your Applications folder.
+3. **First launch only.** Open the app once and dismiss the warning, then
+   go to **System Settings → Privacy & Security**, scroll down to the
+   message about CardMirror Live and click **Open Anyway**.
 
-   - **"can't be opened because Apple cannot check it for malicious
-     software"** → Open Finder → Applications, **right-click** (or
-     Control-click) **CardMirror** → **Open**. Click **Open** in the
-     confirmation dialog. From then on, normal double-click works.
+   If macOS says the app is damaged, open Terminal and run:
+   ```sh
+   xattr -dr com.apple.quarantine "/Applications/CardMirror Live.app"
+   ```
 
-   - **"is damaged and can't be opened"** → macOS has hard-quarantined
-     the app and the right-click workaround doesn't suffice. Open a
-     terminal (Spotlight → "Terminal") and run:
-     ```sh
-     sudo xattr -cr /Applications/CardMirror.app
-     ```
-     You'll be asked for your password. After that, normal
-     double-click works.
+### Windows and Linux
 
-### Windows
+There are no ready-made downloads of CardMirror Live for Windows or Linux
+yet, and it hasn't been tested there. You can
+[build it from source](#run-from-source), or use the
+[original CardMirror](https://github.com/ant981228/cardmirror/releases),
+which supports both and also has a [web version](https://cardmirror.app/).
 
-1. Download `CardMirror Setup x.x.x.exe`.
-2. Run the installer (Next → Install → Finish).
-3. **First launch only.** SmartScreen shows "Windows protected your
-   PC." Click **More info** → **Run anyway**.
+## Guides
 
-### Linux
+[`MANUAL.md`](./MANUAL.md) is the full user manual, and
+[`CHANGELOG.md`](./CHANGELOG.md) lists what changed in each version.
+[`PRIVACY.md`](./PRIVACY.md) and [`TERMS.md`](./TERMS.md) are the original
+project's. [`ARCHITECTURE.md`](./ARCHITECTURE.md) and
+[`PROJECT.md`](./PROJECT.md) explain how it is built. A
+[video walkthrough](https://www.youtube.com/playlist?list=PLXM5iwKNQkSs)
+of the original covers the basics.
 
-Two options for installation, depending upon distribution:
+Card sharing and co-editing go through the original project's relay
+server. If sharing seems broken, check
+[its status page](https://cardmirror.betteruptime.com/) first. Everything
+else works offline.
 
-- **AppImage** (works on every modern distro): download
-  `cardmirror-x.x.x.AppImage`. In a terminal, in the download
-  folder, run:
-  ```sh
-  chmod +x cardmirror-x.x.x.AppImage
-  ./cardmirror-x.x.x.AppImage
-  ```
-  For most graphical desktop environments with modern file managers, you should
-  be able to run the AppImage by double-clicking after the `chmod +x` command.
+## Support the original author
 
-- **Arch and Arch-based distributions** — use the AUR:
-  ```sh
-  yay -S cardmirror-bin
-  # or with paru: paru -S cardmirror-bin
-  ```
-  Or grab `cardmirror-x.x.x.pacman` from the release directly and:
-  ```sh
-  sudo pacman -U cardmirror-x.x.x.pacman
-  ```
+CardMirror is built and maintained by one person, and nearly everything
+here is their work. If this is useful to you, support them:
 
-### Web app (Chromebook & browser)
-
-No download needed — open the
-[live web app](https://cardmirror.app/) in a Chromium browser
-(Chrome, Edge, or ChromeOS) and click the **Install** button in the address bar
-to run CardMirror in its own window, offline, updating itself on relaunch. On a
-Chromebook this is the way to run it — no desktop build required.
-
-Installed, the web app does most of what the desktop editions do: **save in
-place** and autosave (it may ask for permission to edit each file),
-one-keystroke **Paste Text**, **multiple windows** (New Document / New Speech
-Document open their own window) with the dropzone, Quick Cards, and send-to-speech
-kept in sync across them, the **three-pane workspace**, and single-file **Clean /
-Convert / Compress** tools on the home screen.
-
-Still desktop-only: background file-library search, folder-wide bulk operations,
-Send to Verbatim Flow, voice control, card sharing, and real-time **co-editing**
-(share a document and edit it together live — experimental). Firefox and Safari run the
-editor but lack the File System Access API, so there Save falls back to a
-download. See **[Desktop vs. web](./MANUAL.md#desktop-vs-web)** in the manual for
-the full breakdown.
-
-> **Web feels slow on big documents? Check your extensions.** Some browser
-> extensions — password managers (1Password, LastPass, Bitwarden) and form
-> fillers especially — rescan the whole page every time you focus a text box,
-> which can freeze the editor for a second or more on a large file. The desktop
-> app never hits this because it loads no extensions. To confirm, open the app
-> in an Incognito window (extensions are off there) — if it's snappy, an
-> extension is the cause. To fix it without turning the extension off
-> everywhere, tell Chrome to run it only on this site by request: click the
-> **puzzle-piece (Extensions)** icon in the toolbar, click the **⋮** next to the
-> extension, and set **"This can read and change site data" → "When you click
-> the extension."**
-
-### Updates
-
-**Help → Check for Updates…** checks manually: it tells you you're
-current, or announces an available update and downloads it in the
-background.
-
-CardMirror also checks for updates automatically — silently at launch
-and once a day, speaking up only when a new version is actually ready.
-Turn this off (or pause it for a week — handy at a tournament) in
-Settings → General → "About this install" → **Check for updates
-automatically**.
-
-Updates never interrupt you: when a new version has finished
-downloading, a small chip appears in the status bar ("Update x.y.z
-ready — restart to install"), and nothing installs until you click it.
-On Windows and Linux, quitting the app normally also applies a
-downloaded update on the way out. On macOS, clicking the chip restarts
-straight into the new version; if your install can't be updated in
-place (for example the app isn't in a writable folder), the chip opens
-the releases page instead so you can grab the new `.dmg`.
-
-Going to a tournament? **Pause update checks for 1 week** (Settings →
-General → "About this install") stops all automatic checks and
-downloads until the shown resume date.
-
-Linux users who installed via the AUR can update with `yay -Syu`
-instead.
+- **Subscribe at [Debate Decoded](https://debate-decoded.ghost.io/)**, the
+  best way to keep CardMirror going.
+- **[Tip once on Ko-fi](https://ko-fi.com/anthonytrufanov)**, no account
+  needed.
 
 ## (Optional) Set up AI features
 
@@ -206,7 +127,7 @@ Two providers are supported; pick either one:
 To enable them:
 
 1. Get an API key from the provider you picked.
-2. In CardMirror, click the ⚙ gear icon in the ribbon.
+2. In CardMirror Live, click the ⚙ gear icon in the ribbon.
 3. Toggle **AI features** on, choose your provider under
    **AI provider**, and paste your key into that provider's key
    field (**Anthropic API key** or **OpenRouter API key**).
@@ -222,9 +143,8 @@ Translation key. Configure it under Settings → Editing → Translation.
 
 ## Run from source
 
-You only need this if you want to **build CardMirror yourself**
-(contribute, run a development branch, or use the editor on a
-platform we don't publish binaries for). For day-to-day use,
+You only need this if you want to **build CardMirror Live yourself**
+(to change it, or to use it on a platform without a download). For day-to-day use,
 download a release above.
 
 ### 1. Install Node.js
@@ -248,7 +168,7 @@ is installed.
 ### 2. Download the source
 
 1. Open
-   [the CardMirror page on GitHub](https://github.com/ant981228/cardmirror)
+   [the CardMirror Live page on GitHub](https://github.com/jschaffh/cardmirror)
    in your browser.
 2. Click the **green `<> Code` button** near the top of the file list.
 3. Click **"Download ZIP"** at the bottom of the dropdown.
@@ -494,8 +414,9 @@ third-party attributions and license terms.
 
 ## License
 
-CardMirror is licensed under the
-[PolyForm Noncommercial License 1.0.0](./LICENSE). You can read,
+CardMirror Live, like CardMirror, is licensed under the
+[PolyForm Noncommercial License 1.0.0](./LICENSE).
+Required Notice: Copyright (c) 2026 Anthony Trufanov. You can read,
 fork, modify, and share the source for any noncommercial purpose
 (personal use, hobby projects, debate-team and academic use,
 research, government use, charitable / public-interest
