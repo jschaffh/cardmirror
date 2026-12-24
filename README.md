@@ -47,7 +47,7 @@ Everything else comes from CardMirror 1.21.1.
 - **It shares settings with the normal CardMirror.** If you have both,
   they use the same settings and app data folder.
 - **It doesn't update itself.** New versions appear on the
-  [Releases page](https://github.com/jschaffh/cardmirror/releases).
+  [Releases page](https://github.com/jschaffh/cardmirror-live/releases).
 - **It isn't signed with an Apple developer certificate**, so macOS warns
   you the first time you open it.
 
@@ -56,7 +56,7 @@ Everything else comes from CardMirror 1.21.1.
 ### macOS
 
 1. Download the `.dmg` from the
-   [Releases page](https://github.com/jschaffh/cardmirror/releases). One
+   [Releases page](https://github.com/jschaffh/cardmirror-live/releases). One
    download runs on both Apple silicon and Intel Macs.
 2. Open it and drag **CardMirror Live** to your Applications folder.
 3. **First launch only.** Open the app once and dismiss the warning, then
@@ -168,17 +168,17 @@ is installed.
 ### 2. Download the source
 
 1. Open
-   [the CardMirror Live page on GitHub](https://github.com/jschaffh/cardmirror)
+   [the CardMirror Live page on GitHub](https://github.com/jschaffh/cardmirror-live)
    in your browser.
 2. Click the **green `<> Code` button** near the top of the file list.
 3. Click **"Download ZIP"** at the bottom of the dropdown.
 4. Unzip the download. You'll get a folder called
-   **`cardmirror-main`**. Move it somewhere you can find later —
+   **`cardmirror-live-main`**. Move it somewhere you can find later —
    your Desktop or Documents is fine.
-5. **Open the `cardmirror-main` folder and look inside.** Some
+5. **Open the `cardmirror-live-main` folder and look inside.** Some
    unzippers double-wrap. You want the folder that directly
    contains `package.json`, `README.md`, `index.html`, and `src/`
-   — if you only see another `cardmirror-main` folder, that's the
+   — if you only see another `cardmirror-live-main` folder, that's the
    wrapper; open it.
 
 ### 3. Open a terminal inside that folder
