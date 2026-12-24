@@ -54,7 +54,7 @@ import { registerPairingIpc, relayUrl } from './pairing-ipc.js';
 import { registerCiteModelIpc } from './cite-model/ipc.js';
 import { registerModelUpdateChipIpc } from './model-update-chip.js';
 import { LITE_BUILD } from './lite-build.js';
-import { UPDATES_ENABLED } from './fork-build.js';
+import { APP_NAME, UPDATES_ENABLED } from './fork-build.js';
 import {
   readAccessibilityTreeEnabled,
   writeAccessibilityTreeEnabled,
@@ -574,7 +574,7 @@ function createWindow(initialDoc?: InitialDocPayload): BrowserWindow {
     // degradation from there.
     minWidth: 0,
     minHeight: 0,
-    title: 'CardMirror',
+    title: APP_NAME,
     webPreferences: {
       preload: path.join(__dirname, 'preload.js'),
       contextIsolation: true,
@@ -648,9 +648,10 @@ function createWindow(initialDoc?: InitialDocPayload): BrowserWindow {
     recentReloads.push(now);
     if (recentReloads.length > 3) {
       dialog.showErrorBox(
-        'CardMirror kept crashing',
+        `${APP_NAME} kept crashing`,
         'The editor window crashed several times in a row. Your unsaved work is preserved ' +
-          'in the recovery journal — please quit and reopen CardMirror.',
+          'in the recovery journal — please quit and reopen ' +
+          `${APP_NAME}.`,
       );
       return;
     }
@@ -3417,19 +3418,19 @@ function buildMenu(): Menu {
     ...(isMac
       ? [
           {
-            label: app.name,
+            label: APP_NAME,
             submenu: [
-              { role: 'about' as const },
+              { role: 'about' as const, label: `About ${APP_NAME}` },
               { type: 'separator' as const },
               settingsItem,
               { type: 'separator' as const },
               { role: 'services' as const },
               { type: 'separator' as const },
-              { role: 'hide' as const },
+              { role: 'hide' as const, label: `Hide ${APP_NAME}` },
               { role: 'hideOthers' as const },
               { role: 'unhide' as const },
               { type: 'separator' as const },
-              { role: 'quit' as const },
+              { role: 'quit' as const, label: `Quit ${APP_NAME}` },
             ],
           },
         ]
@@ -3906,7 +3907,7 @@ function openTimerWindow(popoutOpts?: TimerPopoutOpts): void {
     skipTaskbar: true,
     alwaysOnTop: true,
     show: false,
-    title: 'Timer — CardMirror',
+    title: `Timer — ${APP_NAME}`,
     webPreferences: {
       // Minimal dedicated preload: exposes ONLY a resize call (see
       // timer-popout-preload.ts). Everything else the pop-out does

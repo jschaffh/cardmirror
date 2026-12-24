@@ -195,6 +195,9 @@ import {
   type AppThemeMode,
   type GeneratedAppTheme,
 } from './app-theme.js';
+import { applyThemeFx } from './theme-fx-layer.js';
+import { APP_NAME } from './fork-build.js';
+import { onWindowResizeSettled } from './resize-settled.js';
 import { openSaveAs } from './save-as-ui.js';
 import { highlightColorLabel, shadingColorLabel } from './color-palette.js';
 import { viewportSpellcheckPlugin } from './viewport-spellcheck.js';
@@ -3932,6 +3935,7 @@ systemDarkMedia.addEventListener('change', () => {
       settings.get('customColorOverrides'),
       CUSTOM_OVERRIDE_TOKEN_NAMES,
     );
+    refreshThemeFx();
   }
 });
 
@@ -4149,6 +4153,14 @@ function applyColorTokens(
       docEl.style.removeProperty(userMirrorVar(token));
     }
   }
+}
+
+/** Bring the theme effect in line with the settings. After
+ *  `applyTheme`, which resolves the light/dark mode. The mobile layout
+ *  has none of the bars it is drawn on. */
+function refreshThemeFx(): void {
+  if (isMobileLayout()) return;
+  applyThemeFx(settings.get('appTheme'), settings.get('themeFx'), effectiveThemeMode());
 }
 
 /** Apply the highlight + shading display-override settings.
@@ -4398,6 +4410,7 @@ settings.subscribe((s) => {
     s.customColorOverrides,
     CUSTOM_OVERRIDE_TOKEN_NAMES,
   );
+  refreshThemeFx();
   applyBodyFont(s.bodyFont);
   applyUiFont(s.uiFont);
   applyAskAiButtonVisibility(s.aiFeaturesEnabled);
@@ -5690,7 +5703,7 @@ function makeStarterDoc(): PMNode {
   const blank = () => n['paragraph']!.create(null);
 
   return n['doc']!.createChecked(null, [
-    n['pocket']!.create({ id: newHeadingId() }, schema.text('Welcome to CardMirror')),
+    n['pocket']!.create({ id: newHeadingId() }, schema.text(`Welcome to ${APP_NAME}`)),
     paraText(
       'CardMirror is an editor for debate evidence that reads and writes the same Word .docx files as Verbatim. The boxed heading above is a Pocket — Verbatim\'s name for a top-level section. Everything below is live: type in it, edit it, and try the shortcuts as you go.',
     ),
@@ -5874,7 +5887,7 @@ function makeMobileStarterDoc(): PMNode {
   const blank = () => n['paragraph']!.create(null);
 
   return n['doc']!.createChecked(null, [
-    n['pocket']!.create({ id: newHeadingId() }, schema.text('Welcome to CardMirror')),
+    n['pocket']!.create({ id: newHeadingId() }, schema.text(`Welcome to ${APP_NAME}`)),
     paraText(
       'This is the mobile view — a quick way to read, navigate, and lightly edit your debate files. It opens and saves the same Word .docx files as Verbatim and the CardMirror desktop app.',
     ),
@@ -6625,7 +6638,10 @@ function setupCardIntrinsicWidthSync(): void {
     return;
   }
   cardIntrinsicWidthInstalled = true;
-  window.addEventListener('resize', scheduleSyncCardIntrinsicWidth);
+  // Once the resizing stops, not on every step of it: the write restyles
+  // every card and heading, 50 ms a step on a very long document. Only
+  // off-screen cards use the value, so it can be late.
+  onWindowResizeSettled(scheduleSyncCardIntrinsicWidth);
   scheduleSyncCardIntrinsicWidth();
 }
 
@@ -8699,7 +8715,7 @@ function syncRepresentedFile(handle: unknown): void {
  *  of truth where the OS title isn't visible (frameless Electron
  *  windows, tiling WMs, hidden title-bar themes). Cheap; called on
  *  open / save / multi-doc focus change. Title format: single-doc
- *  `${filename} — CardMirror` ('CardMirror' if untitled); multi-pane
+ *  `${filename} — ${APP_NAME}` (just the name if untitled); multi-pane
  *  joins every non-empty slot's name — the per-pane chip already
  *  identifies the focused doc, so the title serves as a workspace
  *  summary. */
@@ -8712,12 +8728,12 @@ function updateWindowTitle(): void {
   if (multiDocActive && multiDocGetAllFilenames) {
     const names = multiDocGetAllFilenames().filter((n): n is string => !!n);
     document.title = names.length > 0
-      ? `${names.join(' · ')} — CardMirror`
-      : 'CardMirror';
+      ? `${names.join(' · ')} — ${APP_NAME}`
+      : APP_NAME;
   } else {
     document.title = focused.filename
-      ? `${withViewNumber(focused.filename)} — CardMirror`
-      : hasSiblingWindows() ? `${withViewNumber('Untitled')} — CardMirror` : 'CardMirror';
+      ? `${withViewNumber(focused.filename)} — ${APP_NAME}`
+      : hasSiblingWindows() ? `${withViewNumber('Untitled')} — ${APP_NAME}` : APP_NAME;
   }
   // In-app filename chip. The chip itself is CSS-hidden in
   // multi-pane mode (each per-pane chip shows the pane's own
@@ -10958,6 +10974,7 @@ if (BOOT_MULTI_DOC_WORKSPACE) {
     // workspace would otherwise land on a bare window with no
     // affordances. Any doc entering a slot hides it.
     homeScreen.mount(document.body, homeCallbacks);
+    refreshThemeFx(); // here, not with the other looks: it draws on the home screen too
     // Tell main this window can take OS-opened files into its slot
     // picker (so "Open with…" reuses it instead of spawning a blank
     // window), and wire the forward channel.
@@ -10993,6 +11010,7 @@ if (BOOT_MULTI_DOC_WORKSPACE) {
   // own workspace layout). Mount it before boot so the overlay is
   // ready when initSingleDocBoot decides whether to show it.
   homeScreen.mount(document.body, homeCallbacks);
+  refreshThemeFx(); // here, not with the other looks: it draws on the home screen too
   // Single-pane windows don't take OS-opened files in place — main
   // keeps spawning a fresh window per file. Report the mode so a
   // stale multi-pane registration (from before a mode-toggle reload)

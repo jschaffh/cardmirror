@@ -3477,6 +3477,9 @@ How things look. None of these change the file — only your view (see
 - **Theme** — light, dark, or follow the system.
 - **Theme colors** — tint the app with up to three colors (see
   [Appearance and accessibility](#18-appearance-and-accessibility)).
+- **Theme effect** — off by default. Slow animated light on the toolbars,
+  in an RGB rainbow or your theme colors (see
+  [Appearance and accessibility](#18-appearance-and-accessibility)).
 - **Apply theme to the document area** — off by default, so dark mode and
   theme colors change only the interface and the document stays
   paper-like; on makes the document follow the theme too.
@@ -3917,6 +3920,23 @@ everyone, apply direct formatting in the document itself).
   (highlights, status, aff/neg) are left alone. The document stays paper-white unless **Apply
   theme to the document area** is on. **Default colors** removes the
   theme.
+- **Theme effect.** Slow animated light on the toolbars, off by default.
+  Pick a look for a one-click setup (it replaces your theme colors), or
+  choose the parts yourself:
+  - *Edge* runs a glowing line under the ribbon, *Comet* sends a streak
+    along it, and *Breathe* makes it swell and fade.
+  - *Flow* drifts color across the title bar, ribbon and status bar.
+    *Aurora* moves soft glows behind them, and in the home screen's
+    margins.
+  - *Colors* is the RGB rainbow or your own theme colors. With no theme
+    colors set, the RGB effects also make dark mode's interface
+    near-black.
+  - *Speed* sets how fast it moves, and *Hold still* stops it during
+    Round Mode or on battery power.
+
+  Nothing moves over or behind your document, and text on the toolbars
+  stays readable on every color. The effect also stops while the window
+  is in the background, and while **Reduce motion** is on.
 - **Icon sets.** Modern line icons (default) or classic emoji/text
   glyphs.
 - **Per-style colors.** Set the color of Analytics, Undertags, and other

@@ -17,6 +17,7 @@ import { isLiteBuild } from './lite.js';
 import { PICKUP_CHORD_DEFAULT, normalizePickupChord } from './pickup-chord.js';
 import { DEFAULT_SPEECH_FILENAME_TEMPLATE } from './speech-filename-default.js';
 import { DEFAULT_APP_THEME, sanitizeAppTheme, type AppTheme } from './app-theme.js';
+import { DEFAULT_THEME_FX, sanitizeThemeFx, type ThemeFx } from './theme-fx.js';
 
 /** Body-text zoom bounds (percent). The live per-window / per-pane zoom AND the
  *  default-open zoom setting all clamp to these — one source of truth so
@@ -50,6 +51,9 @@ const STORAGE_KEY = 'pmd-settings';
 /** Where `externalFileSearch` is kept. The normal CardMirror shares
  *  `pmd-settings` with this fork, and drops settings it doesn't know. */
 const FILE_SEARCH_KEY = 'cardmirror-live-file-search';
+
+/** Where `themeFx` is kept, for the same reason. */
+const THEME_FX_KEY = 'cardmirror-live-theme-fx';
 
 /** Keys whose values are per-window/per-session: never written to
  *  localStorage, never synced via storage events, and reset to
@@ -652,6 +656,10 @@ export interface Settings {
    *  generated values sit under `customColorOverrides`: an override
    *  wins, and clearing one falls back to the generated value. */
   appTheme: AppTheme;
+  /** The animated effect on the app chrome (theme-fx.ts): which one,
+   *  its colors and speed, and when it holds still. Off by default.
+   *  Kept under its own key; see `THEME_FX_KEY`. */
+  themeFx: ThemeFx;
   /** Icon style for the app chrome (ribbon buttons, banners,
    *  dialog glyphs). `'modern'` (default) uses the Untitled UI
    *  line-icon set, painted in `currentColor` via CSS masks;
@@ -1950,6 +1958,7 @@ const DEFAULTS: Settings = {
   themeAppliesToDocument: false,
   systemTitleBar: false,
   appTheme: { ...DEFAULT_APP_THEME, colors: [] },
+  themeFx: { ...DEFAULT_THEME_FX },
   iconSet: 'modern',
   showDocNameChip: false,
   hideRoundModeButton: false,
@@ -2366,6 +2375,7 @@ export interface SettingMeta {
     | 'colorOverrides'
     | 'theme'
     | 'appTheme'
+    | 'themeFx'
     | 'iconSet'
     | 'reduceMotion'
     | 'timerProfile'
@@ -3428,6 +3438,16 @@ export const SETTING_METADATA: SettingMeta[] = [
     category: 'appearance',
     section: 'Theme & chrome',
     aliases: ['custom theme', 'accent color', 'color theme', 'tint', 'gradient', 'grain', 'noise', 'texture', 'app color', 'personalize'],
+  },
+  {
+    key: 'themeFx',
+    label: 'Theme effect',
+    description:
+      "Slow animated light on the toolbars. Edge runs a glowing line under the ribbon, Flow drifts color across the toolbars, Aurora moves soft glows behind them, Comet sends a streak along the edge, and Breathe makes the edge swell and fade. Use the RGB rainbow or your theme colors. A look sets the effect and replaces your theme colors in one click. Nothing moves behind your document, and the effect holds still while the window is in the background or Reduce motion is on.",
+    kind: 'themeFx',
+    category: 'appearance',
+    section: 'Theme & chrome',
+    aliases: ['rgb', 'rainbow', 'animated theme', 'animation', 'glow', 'aurora', 'neon', 'lights', 'live theme', 'moving colors'],
   },
   {
     key: 'themeAppliesToDocument',
@@ -4914,7 +4934,7 @@ export class SettingsStore {
     if (typeof window !== 'undefined') {
       window.addEventListener('storage', (event) => {
         if (event.storageArea !== localStorage) return;
-        if (event.key !== STORAGE_KEY && event.key !== FILE_SEARCH_KEY && event.key !== null) return;
+        if (event.key !== STORAGE_KEY && event.key !== FILE_SEARCH_KEY && event.key !== THEME_FX_KEY && event.key !== null) return;
         const incoming = this.load();
         // Transient keys (e.g., read mode) stay window-local: don't
         // let another window's persisted state override what THIS
@@ -4959,6 +4979,8 @@ export class SettingsStore {
       } catch {
         /* localStorage full / disabled — ignore */
       }
+    } else if (key === 'themeFx') {
+      this.persistThemeFx();
     } else if (!TRANSIENT_SETTING_KEYS.has(key as string)) this.persist();
     this.notify();
   }
@@ -4994,6 +5016,7 @@ export class SettingsStore {
     }
     this.values = sanitize({ ...DEFAULTS, ...parsed, ...preserved } as Settings);
     this.persist();
+    this.persistThemeFx();
     this.notify();
   }
 
@@ -5011,6 +5034,11 @@ export class SettingsStore {
       values.externalFileSearch = localStorage.getItem(FILE_SEARCH_KEY) === 'on';
     } catch {
       values.externalFileSearch = false;
+    }
+    try {
+      values.themeFx = sanitizeThemeFx(JSON.parse(localStorage.getItem(THEME_FX_KEY) ?? 'null'));
+    } catch {
+      values.themeFx = { ...DEFAULT_THEME_FX };
     }
     return values;
   }
@@ -5057,7 +5085,16 @@ export class SettingsStore {
       const toStore: Record<string, unknown> = { ...this.values };
       for (const key of TRANSIENT_SETTING_KEYS) delete toStore[key];
       delete toStore['externalFileSearch'];
+      delete toStore['themeFx'];
       localStorage.setItem(STORAGE_KEY, JSON.stringify(toStore));
+    } catch {
+      /* localStorage full / disabled — ignore */
+    }
+  }
+
+  private persistThemeFx(): void {
+    try {
+      localStorage.setItem(THEME_FX_KEY, JSON.stringify(this.values.themeFx));
     } catch {
       /* localStorage full / disabled — ignore */
     }
@@ -5187,6 +5224,7 @@ function sanitize(s: Settings): Settings {
     themeAppliesToDocument: !!s.themeAppliesToDocument,
     systemTitleBar: s.systemTitleBar === true,
     appTheme: sanitizeAppTheme(s.appTheme),
+    themeFx: sanitizeThemeFx(s.themeFx),
     // Default-on (modern): only an explicit `'classic'` reverts to the
     // original emoji/text glyphs (survives upgrades from before this existed).
     iconSet: s.iconSet === 'classic' ? 'classic' : 'modern',

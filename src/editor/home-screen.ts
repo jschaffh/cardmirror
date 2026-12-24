@@ -18,6 +18,7 @@
  * load-in-place logic.
  */
 
+import { APP_NAME } from './fork-build.js';
 import { appVersion } from './install-info.js';
 import {
   listRecents,
@@ -177,12 +178,12 @@ class HomeScreen {
     header.appendChild(this.backBtn);
     const title = document.createElement('h1');
     title.className = 'pmd-home-title';
-    title.textContent = 'CardMirror';
+    title.textContent = APP_NAME;
     // The version, small and grey, right after the name.
     const version = document.createElement('span');
     version.className = 'pmd-home-version';
     version.textContent = `v${appVersion}`;
-    version.title = `CardMirror version ${appVersion}`;
+    version.title = `${APP_NAME} version ${appVersion}`;
     title.appendChild(version);
     header.appendChild(title);
     this.tagline = document.createElement('p');

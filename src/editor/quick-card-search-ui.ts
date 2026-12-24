@@ -37,6 +37,7 @@
  * dropdown — which edits the same global active-tags filter.
  */
 
+import { APP_NAME, withoutAppName } from './fork-build.js';
 import { isLiteBuild } from './lite.js';
 import { currentQuickCardContent } from './quick-card-link-io.js';
 import { linkProblemMessage } from './quick-card-link.js';
@@ -760,11 +761,10 @@ const categoryLabel = (id: SettingsCategory): string =>
   CATEGORY_TABS.find((c) => c.id === id)?.label ?? '';
 
 /** Row label for a window: its saved docs' names, else its title minus
- *  the app suffix (a home-screen or untitled window is just "CardMirror"). */
+ *  the app suffix (a home-screen or untitled window is just the name). */
 export function windowLabel(w: WindowListEntry): string {
   if (w.docNames.length > 0) return w.docNames.join(' · ');
-  const title = w.title.replace(/\s+—\s+CardMirror$/, '').trim();
-  return title && title !== 'CardMirror' ? title : 'Untitled window';
+  return withoutAppName(w.title) || 'Untitled window';
 }
 
 /** Window source (`w `) — every OTHER CardMirror window, in the
@@ -820,7 +820,7 @@ export function searchSettingsSource(query: string): PaletteResult[] {
   if (q.length > 0 && aboutKeys.some((k) => k.startsWith(q) || q.startsWith(k))) {
     results.unshift({
       source: 'settings',
-      name: `CardMirror ${appVersion}`,
+      name: `${APP_NAME} ${appVersion}`,
       meta: 'About this install',
       matchedName: true,
       snippet: null,
@@ -837,7 +837,7 @@ export function searchSettingsSource(query: string): PaletteResult[] {
     const canCheck = !!getElectronHost() && !isLiteBuild();
     results.unshift({
       source: 'settings',
-      name: `CardMirror ${appVersion}`,
+      name: `${APP_NAME} ${appVersion}`,
       meta: canCheck ? 'Check for updates' : 'About this install',
       matchedName: true,
       snippet: null,

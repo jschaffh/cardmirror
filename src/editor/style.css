@@ -4075,6 +4075,37 @@ body.pmd-override-shading [data-shading] {
   accent-color: var(--pmd-c-accent);
 }
 .pmd-app-theme-slider span { min-width: 4.2rem; white-space: nowrap; }
+/* Theme effect picker (theme-fx-picker.ts). */
+.pmd-theme-fx {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  margin-top: 0.6rem;
+  font-size: 0.85rem;
+}
+.pmd-theme-fx-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem 1rem;
+}
+.pmd-theme-fx-row[hidden],
+.pmd-theme-fx-still[hidden] { display: none; }
+.pmd-theme-fx-label { min-width: 4.2rem; }
+.pmd-theme-fx-speed input {
+  flex: 0 1 16rem;
+  accent-color: var(--pmd-c-accent);
+}
+.pmd-theme-fx-still { color: var(--pmd-c-text-secondary); }
+.pmd-theme-fx-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+.pmd-theme-fx .pmd-theme-editor-btn:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
 .pmd-pickup-chord-custom { margin-top: 0.5rem; }
 .pmd-pickup-chord-custom[hidden] { display: none; }
 .pmd-pickup-chord-keys {
@@ -18589,4 +18620,190 @@ html.pmd-downfile #ribbon #home-btn { display: none !important; }
   opacity: 1;
   color: var(--pmd-c-text-faint);
   border-color: var(--pmd-c-divider);
+}
+
+/* ── Theme effects (theme-fx.ts, theme-fx-layer.ts) ──────────────────
+
+   Slow light on the ribbon, status bar and home screen. RULES, each of
+   which keeps typing and scrolling as fast as with the effect off:
+     - animate `transform` and `opacity` only. Both run on the graphics
+       chip; anything else repaints on the thread that handles typing.
+     - no `filter`, `mask`, `backdrop-filter` or blend mode on a layer
+       here. They are worked out again on every frame.
+     - no animated custom property, and nothing set on :root by a frame.
+   tests/editor/theme-fx-css.test.ts checks this block.
+
+   Colors are set inline from JS. Every layer that slides is two periods
+   wide and moves by exactly one, so the restart cannot be seen. */
+.pmd-fx {
+  position: absolute;
+  inset: 0;
+  /* Over the bar's own background, under everything on it. */
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+  contain: strict;
+}
+.pmd-home-screen > .pmd-fx {
+  /* The home screen scrolls; the glows stay with the window. */
+  position: fixed;
+  inset: var(--titlebar-h) 0 0;
+}
+.pmd-fx i {
+  position: absolute;
+  display: block;
+}
+.pmd-fx[data-hold] i { animation-play-state: paused; }
+
+@keyframes pmd-fx-slide {
+  to { transform: translateX(-50%); }
+}
+@keyframes pmd-fx-breathe {
+  from { opacity: 0.2; }
+  to { opacity: 1; }
+}
+@keyframes pmd-fx-comet {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(40%); }
+}
+@keyframes pmd-fx-drift-right {
+  to { transform: translateX(75%); }
+}
+@keyframes pmd-fx-drift-left {
+  to { transform: translateX(-75%); }
+}
+
+/* Edge and Breathe: a thin line along the bottom, and its glow. */
+.pmd-fx-line,
+.pmd-fx-halo,
+.pmd-fx-rest,
+.pmd-fx-wash {
+  left: 0;
+  bottom: 0;
+  width: 200%;
+}
+.pmd-fx-line,
+.pmd-fx-rest { height: 2px; }
+.pmd-fx-halo { height: 14px; }
+.pmd-fx-line,
+.pmd-fx-halo,
+.pmd-fx-wash {
+  animation: pmd-fx-slide var(--fx-dur) linear infinite;
+  will-change: transform;
+}
+:root[data-theme-fx="breathe"] :is(.pmd-fx-line, .pmd-fx-halo) {
+  opacity: 0.75; /* the still picture under Reduce motion */
+  animation: pmd-fx-breathe calc(var(--fx-dur) * 0.4) ease-in-out infinite alternate;
+  will-change: opacity;
+}
+
+/* Comet: a streak that crosses the bar, over a faint line at rest. */
+.pmd-fx-rest { opacity: 0.35; }
+.pmd-fx-comet {
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  height: 2px;
+  transform: translateX(-100%); /* off screen under Reduce motion */
+  animation: pmd-fx-comet calc(var(--fx-dur) * 0.45) cubic-bezier(0.5, 0, 0.5, 1) infinite;
+  will-change: transform;
+}
+.pmd-fx-comet-head {
+  right: 0;
+  bottom: 0;
+  width: 35%;
+  height: 2px;
+}
+
+/* Flow: the whole bar, sliding. */
+.pmd-fx-wash { top: 0; }
+
+/* Aurora: soft round glows, drifting past each other. */
+.pmd-fx-aurora {
+  top: -100%;
+  width: 60%;
+  height: 300%;
+  will-change: transform;
+}
+.pmd-fx-aurora-1 {
+  left: -12%;
+  animation: pmd-fx-drift-right calc(var(--fx-dur) * 1.3) ease-in-out infinite alternate;
+}
+.pmd-fx-aurora-2 {
+  left: 30%;
+  animation: pmd-fx-drift-left calc(var(--fx-dur) * 1.7) ease-in-out infinite alternate;
+}
+.pmd-fx-aurora-3 {
+  left: 58%;
+  animation: pmd-fx-drift-left calc(var(--fx-dur) * 1.5) ease-in-out infinite alternate-reverse;
+}
+/* On the home screen, one in each side margin. */
+.pmd-home-screen .pmd-fx-aurora {
+  width: 640px;
+  height: 640px;
+}
+.pmd-home-screen .pmd-fx-aurora-1 { left: -320px; top: -10%; animation-name: pmd-fx-drift-down; }
+.pmd-home-screen .pmd-fx-aurora-2 { left: auto; right: -320px; top: 35%; animation-name: pmd-fx-drift-up; }
+@keyframes pmd-fx-drift-down {
+  to { transform: translateY(60%); }
+}
+@keyframes pmd-fx-drift-up {
+  to { transform: translateY(-60%); }
+}
+/* The same band the grain has there: solid behind the column. */
+.pmd-fx-home-cover {
+  inset: 0;
+  background-image: linear-gradient(
+    90deg,
+    transparent calc(50% - 360px - 8rem),
+    var(--pmd-c-bg) calc(50% - 360px - 1rem),
+    var(--pmd-c-bg) calc(50% + 360px + 1rem),
+    transparent calc(50% + 360px + 8rem)
+  );
+}
+
+/* Flow and Aurora fill the title strip too. It turns see-through and
+   shows the top band of the ribbon, so the two cannot drift apart. The
+   home screen hides the ribbon, so there the strip stays as it is. The
+   grain goes: its clear patch behind the title would be a still block
+   in a moving bar. */
+:root:is([data-theme-fx="flow"], [data-theme-fx="aurora"]):not(.pmd-home-active) #title-bar {
+  background: none;
+}
+:root:is([data-theme-fx="flow"], [data-theme-fx="aurora"]):not(.pmd-home-active) .pmd-title-bar-text::before {
+  content: none;
+}
+:root:is([data-theme-fx="flow"], [data-theme-fx="aurora"]) #ribbon {
+  background-image: var(--pmd-c-surface-wash, none);
+  background-attachment: fixed;
+  background-blend-mode: normal;
+}
+
+/* The rainbow over the built-in palette (no theme colors): near-black
+   bars in dark mode, and text on the bars strong enough for every color
+   of the rainbow to be read on (RGB_BASE_TEXT in theme-fx.ts holds the
+   same values). A color the user has set by hand still wins: the first
+   block is beaten by inline styles, the others read its mirror. */
+:root[data-theme="dark"][data-theme-fx-base] {
+  --pmd-c-bg: #121214;
+  --pmd-c-bg-soft: #1a1a1d;
+  --pmd-c-surface-soft: #161618;
+  --pmd-c-surface: #17171a;
+  --pmd-c-surface-alt: #212125;
+  --pmd-c-border: #3c3c42;
+  --pmd-c-border-soft: #2c2c31;
+  --pmd-c-divider: #26262a;
+  --pmd-c-divider-faint: #1f1f23;
+  --pmd-c-hover: #28282d;
+  --pmd-c-hover-strong: #34343a;
+}
+:root[data-theme-fx-base] :is(#title-bar, #ribbon, #status-bar) {
+  --pmd-c-text-secondary: var(--pmd-user-c-text-secondary, #444444);
+  --pmd-c-text-muted: var(--pmd-user-c-text-muted, #525252);
+  --pmd-c-text-faint: var(--pmd-user-c-text-faint, #6b6b6b);
+}
+:root[data-theme="dark"][data-theme-fx-base] :is(#title-bar, #ribbon, #status-bar) {
+  --pmd-c-text-secondary: var(--pmd-user-c-text-secondary, #c6c6cc);
+  --pmd-c-text-muted: var(--pmd-user-c-text-muted, #ababb3);
+  --pmd-c-text-faint: var(--pmd-user-c-text-faint, #8c8c95);
 }

@@ -26,6 +26,7 @@
  * has no ribbon to tour.
  */
 
+import { APP_NAME } from './fork-build.js';
 import { settings, hasCustomizedSettings } from './settings.js';
 import { formatKeyForDisplay } from './ribbon-commands.js';
 import { quickCardSearchUI, onQuickCardSearchOpen } from './quick-card-search-ui.js';
@@ -68,7 +69,7 @@ function buildSteps(opts: { includeCreateDoc: boolean }): TourStep[] {
   const steps: TourStep[] = [
     {
       id: 'welcome',
-      title: 'Welcome to CardMirror',
+      title: `Welcome to ${APP_NAME}`,
       body:
         'A quick tour of the interface — about a minute. Use the buttons or ← → to move, ' +
         'and Esc to skip. You can rerun it any time: it lives in the command bar as ' +

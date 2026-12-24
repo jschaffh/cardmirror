@@ -7,8 +7,8 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { UPDATES_ENABLED as mainFlag } from '../../apps/desktop/src/fork-build.js';
-import { UPDATES_ENABLED as rendererFlag } from '../../src/editor/fork-build.js';
+import { APP_NAME as mainName, UPDATES_ENABLED as mainFlag } from '../../apps/desktop/src/fork-build.js';
+import { APP_NAME as rendererName, UPDATES_ENABLED as rendererFlag } from '../../src/editor/fork-build.js';
 
 const root = process.cwd();
 const pkg = JSON.parse(readFileSync(resolve(root, 'apps/desktop/package.json'), 'utf8'));
@@ -51,6 +51,13 @@ describe('identity', () => {
     expect(pkg.build.executableName).toBe('CardMirror Live');
     expect(pkg.build.linux.executableName).toBe('cardmirror-live');
     expect(pkg.build.linux.artifactName).toContain('cardmirror-live-');
+  });
+
+  it('shows the name it is installed under', () => {
+    expect(mainName).toBe(pkg.build.productName);
+    expect(rendererName).toBe(pkg.build.productName);
+    // Setting it on the app object would move the shared data folder.
+    expect(main).not.toContain('app.setName');
   });
 
   it('shares the data folder, which is named after the package', () => {

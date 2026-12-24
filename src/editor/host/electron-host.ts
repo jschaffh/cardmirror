@@ -149,7 +149,7 @@ export interface PairingInboxItemIpc {
 /** One document window in the Switch Window list (`host:list-windows`). */
 export interface WindowListEntry {
   windowId: number;
-  /** OS title — `${filename} — CardMirror`, or `CardMirror` when untitled. */
+  /** OS title — `${filename} — CardMirror Live`, or just the name when untitled. */
   title: string;
   /** Filenames of the window's saved docs (untitled docs are omitted). */
   docNames: string[];

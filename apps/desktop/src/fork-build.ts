@@ -8,3 +8,7 @@
  * them together.
  */
 export const UPDATES_ENABLED: boolean = false;
+
+/** The name this build shows for itself. Not `app.setName`: that would
+ *  move the data folder the two versions share. */
+export const APP_NAME = 'CardMirror Live';

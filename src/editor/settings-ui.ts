@@ -53,6 +53,8 @@ import {
   MAX_CITE_PROMPT_PRESETS,
 } from './settings.js';
 import { buildAppThemePicker } from './app-theme-picker.js';
+import { buildThemeFxPicker } from './theme-fx-picker.js';
+import { batteryKnown } from './theme-fx-layer.js';
 import { CATEGORY_TABS, visibleCategoryTabs, type SettingsTarget } from './settings-categories.js';
 import { compileSettingsQuery } from './settings-search.js';
 import { generateGroupId, normalizePairingCode } from './pairing/pairing-ids.js';
@@ -101,6 +103,7 @@ import {
 import { isBackdropClick } from './backdrop-click.js';
 import { HOME_TIPS_AUDIENCES } from './home-tips.js';
 import { buildRoundModeSection } from './round-mode/round-mode-ui.js';
+import { roundModeAvailable } from './round-mode/round-mode.js';
 import { checkForUpdatesNow } from './update-check.js';
 import { UPDATES_ENABLED } from './fork-build.js';
 import {
@@ -1149,6 +1152,10 @@ class SettingsModal {
     } else if (meta.kind === 'appTheme') {
       row.appendChild(text);
       row.appendChild(buildAppThemeEditor());
+      return row;
+    } else if (meta.kind === 'themeFx') {
+      row.appendChild(text);
+      row.appendChild(buildThemeFxEditor());
       return row;
     } else if (meta.kind === 'iconSet') {
       row.appendChild(text);
@@ -5238,6 +5245,26 @@ function buildAppThemeEditor(): HTMLElement {
         listener();
       });
     },
+  });
+  registerRowCleanup(picker.el, picker.destroy);
+  return picker.el;
+}
+
+/** The "Theme effect" picker, bound to `themeFx`, and to `appTheme`
+ *  for the looks that set both. */
+function buildThemeFxEditor(): HTMLElement {
+  const picker = buildThemeFxPicker({
+    getFx: () => settings.get('themeFx'),
+    setFx: (fx) => settings.set('themeFx', fx),
+    getTheme: () => settings.get('appTheme'),
+    setTheme: (theme) => settings.set('appTheme', theme),
+    motionReduced: () => {
+      const pref = settings.get('reduceMotion');
+      return pref === 'on' || (pref === 'auto' && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    },
+    batteryKnown: batteryKnown(),
+    roundMode: roundModeAvailable(),
+    subscribe: (listener) => settings.subscribe(listener),
   });
   registerRowCleanup(picker.el, picker.destroy);
   return picker.el;

@@ -26,6 +26,7 @@
  * declares its view, the controller treats it as cross-view.
  */
 
+import { onWindowResizeSettled } from './resize-settled.js';
 import { EditorState, Selection, TextSelection, type Command, type Transaction } from 'prosemirror-state';
 import {
   noteKeptCopy,
@@ -1917,7 +1918,8 @@ class MultiPaneShell {
     // Window resize is the other event that legitimately changes
     // pane widths. Deliberately NOT a ResizeObserver — see the doc
     // comment on Slot.syncCardIntrinsicWidth for why.
-    window.addEventListener('resize', this.onWindowResize);
+    // Once it stops: the write restyles every card in the pane.
+    onWindowResizeSettled(() => this.scheduleSyncAllCardIntrinsicWidths());
 
     // Build the doc-switcher overlay element (Alt+Tab-style list)
     // and stash a reference. The overlay is hidden until
@@ -2325,10 +2327,6 @@ class MultiPaneShell {
       for (const id of SLOT_IDS) this.slots[id].syncCardIntrinsicWidth();
     });
   }
-
-  private onWindowResize = (): void => {
-    this.scheduleSyncAllCardIntrinsicWidths();
-  };
 
   /** Ctrl-Tab / Ctrl-Shift-Tab → open the doc-switcher overlay for
    *  the focused slot. While Ctrl is held, each Tab advances the

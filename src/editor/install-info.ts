@@ -10,6 +10,7 @@
  * trips for what's purely cosmetic metadata.
  */
 
+import { APP_NAME } from './fork-build.js';
 import pkg from '../../package.json';
 import { getHost } from './host/index.js';
 import { isLiteBuild } from './lite.js';
@@ -52,7 +53,7 @@ export function getInstallInfo(): InstallInfoEntry[] {
   const entries: InstallInfoEntry[] = [
     // Edition rides on the Version row: "which build is this?" is the
     // first triage question on any bug report from a Lite install.
-    { label: 'Version', value: isLiteBuild() ? `${appVersion} (CardMirror Lite)` : appVersion },
+    { label: 'Version', value: isLiteBuild() ? `${appVersion} (CardMirror Lite)` : `${appVersion} (${APP_NAME})` },
     {
       label: 'Host',
       value: hostKind === 'electron' ? 'Desktop (Electron)' : 'Web browser',

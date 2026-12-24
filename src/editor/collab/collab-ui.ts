@@ -15,6 +15,7 @@
  * the Receive pill's Join).
  */
 
+import { withoutAppName } from '../fork-build.js';
 import { attachRoundSessionLog, encodeDeclaration, WHO_PREFIX, type RoundSessionLog } from '../round-mode/session-log.js';
 import { machineIdForCode } from '../round-mode/round-hash.js';
 import type { EditorView } from 'prosemirror-view';
@@ -1729,10 +1730,7 @@ function adoptSharedTitle(deps: CollabUiDeps, session: CollabSession): void {
 function sessionDocTitle(ownerUid: string | null | undefined): string {
   const byUid = ownerUid ? docTitleResolver?.(ownerUid) : null;
   if (byUid != null) return byUid.trim();
-  const t = document.title;
-  const cut = t.lastIndexOf(' — CardMirror');
-  if (cut > 0) return t.slice(0, cut);
-  return t === 'CardMirror' ? '' : t;
+  return withoutAppName(document.title);
 }
 
 /** Shared invite-send tail: sealed pairing message, version-floored so

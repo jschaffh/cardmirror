@@ -594,6 +594,19 @@ a sweep through the CSS.
   background, never behind text or icons. `data-custom-theme`
   tells style.css to pin the document back to paper when the theme is
   chrome-only.
+- **Theme effects** (`theme-fx.ts` for the model, `theme-fx-layer.ts` for
+  the screen) lay slow animated light on the ribbon, status bar and home
+  screen, in a rainbow or the theme's seed colors. They must cost typing
+  and scrolling nothing, which is a set of rules: animate `transform` and
+  `opacity` only; no filter, mask or blend mode on a moving layer; no
+  animated custom property; per-effect state on the effect's own
+  elements, never the root (a property written there restyles the whole
+  document); mount nothing when off. A window that loses focus holds the
+  effect still explicitly, because main turns background throttling off.
+  Colors that lie under text are moved in lightness until every text
+  token meets its contrast floor on them. `themeFx` is stored under its
+  own key: the normal CardMirror shares `pmd-settings` with this fork and
+  drops settings it does not know.
 - **The title bar** on macOS and Windows is the app's own strip
   (`title-bar.ts`), so it takes the theme. Main creates document
   windows with the system title bar hidden and the system window

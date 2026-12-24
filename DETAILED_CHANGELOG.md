@@ -5,6 +5,56 @@ behavior, rationale, and (where useful) the implementation context
 behind a change. For a shorter, jargon-free summary of what's new
 in each release, see `CHANGELOG.md`.
 
+## Unreleased — CardMirror Live
+
+### Theme effect
+
+A new `themeFx` setting (`{ effect, palette, speed, holdInRound,
+holdOnBattery }`) and a picker for it under Settings → Appearance.
+
+- **Model** (`src/editor/theme-fx.ts`): `themeFxColors` gives a vivid set
+  of colors for the edge glow and a second set for what lies under text.
+  Each color of the second set starts at a fixed lightness and moves away
+  from the text until all four text tokens meet their contrast floor, for
+  the rainbow and for any theme colors, in light and dark mode.
+- **Layers** (`src/editor/theme-fx-layer.ts`): one clipped host per bar,
+  between the bar's background and its controls. The title strip has no
+  host. For the effects that fill the bars it turns transparent and shows
+  the top of the ribbon, which lies under it, so the two cannot drift
+  apart.
+- **Storage**: under `cardmirror-live-theme-fx`, as with
+  `externalFileSearch`, but included in settings backups.
+- **Cost**, measured in the packaged app on an Apple silicon MacBook Air
+  with a 7 MB document (495,000 elements) at 60 Hz:
+
+  | | Off | With an effect |
+  |---|---|---|
+  | Frame time while scrolling, median / 99th percentile | 16.7 / 17.6–17.7 ms | 16.7 / 17.6 ms |
+  | Key press to painted, median | 15.5–16.3 ms | 16.3–17.0 ms |
+  | Idle: style, layout and paint caused by the effect | none | none |
+  | Idle: GPU process, share of one core | 0–0.3% | 3–5% |
+  | Idle: page process, share of one core | 0–0.3% | 2–4% |
+  | Same, held still | | 0% |
+
+### Resizing long documents
+
+Until the page has drawn a new window size, the system fills the added
+strip with the page's background color, which in dark mode is a black bar
+beside the paper. On every resize event the editor also rewrote
+`--pmd-card-intrinsic-width`, which restyles every card and heading. Only
+off-screen cards use the value, so both views now wait until the window
+has kept its size for 150 ms (`src/editor/resize-settled.ts`). On the
+document above, a resize step went from about 130 ms to about 65 ms. An
+ordinary document (16,000 elements) takes 15–30 ms.
+
+### Icon and name
+
+`APP_NAME` in the two `fork-build.ts` files is the name the build shows.
+`app.setName` is not used, because it would move the data folder shared
+with the normal CardMirror. File metadata, the relay headers, the bridge
+id and Round Mode reports still say `CardMirror`. `withoutAppName` takes
+either name off a window title.
+
 ## 1.21.1 — 2026-12-16
 
 ### Toasts stay clear of the title strip

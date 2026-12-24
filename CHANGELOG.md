@@ -5,6 +5,30 @@ changes in each release, written for users of the editor. For
 in-depth rationale and implementation context behind each entry,
 see `DETAILED_CHANGELOG.md`.
 
+## Unreleased — CardMirror Live
+
+### Added
+
+- **Theme effect.** Settings → Appearance can now put slow animated light
+  on the toolbars: a glowing edge, drifting color, soft aurora glows, a
+  comet or a breathing glow, in an RGB rainbow or your own theme colors.
+  Four one-click looks (RGB, RGB Max, Ice and Ember), a speed slider, and
+  options to hold it still during Round Mode or on battery. It is off by
+  default and never moves behind your document.
+
+### Changed
+
+- **CardMirror Live has its own icon and name.** The app icon, window
+  titles, home screen, welcome texts and menus now say CardMirror Live,
+  so you can tell it from the normal CardMirror. Your files, settings and
+  companion apps are not affected.
+
+### Fixed
+
+- **Smaller black bar when resizing the window.** Widening the window in
+  dark mode could show a black strip until a long document caught up. The
+  document now catches up about twice as fast.
+
 ## 1.21.1 — 2026-12-16
 
 ### Fixed

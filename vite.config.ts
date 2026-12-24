@@ -119,8 +119,8 @@ export default defineConfig(({ command }) => {
             injectRegister: 'auto',
             includeAssets: ['favicon.png', 'apple-touch-icon.png'],
             manifest: {
-              name: 'CardMirror',
-              short_name: 'CardMirror',
+              name: 'CardMirror Live',
+              short_name: 'CardMirror Live',
               description:
                 'A debate-card editor that interoperates with Advanced Verbatim — cut, format, and organize evidence offline.',
               theme_color: '#2563eb',
