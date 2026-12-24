@@ -36,6 +36,9 @@ const args = [
   '-O2',
   '-mmacosx-version-min=11.0',
   '-fvisibility=hidden',
+  // Without a name of its own the library records the path it was built
+  // at, home folder included. The app loads it by path, so any name does.
+  '-install_name', '@rpath/ax-suppress.dylib',
   '-Wall',
   '-framework', 'AppKit',
   '-framework', 'Foundation',
